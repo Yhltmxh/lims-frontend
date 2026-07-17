@@ -11,15 +11,17 @@ const mockHistory = {
   replace: mockReplace,
 };
 
-const mockQueryCurrentUser = vi.fn();
+const mockFetchCurrentUser = vi.fn();
+const mockFetchCurrentUserMenus = vi.fn();
 
 vi.mock('@umijs/max', () => ({
   history: mockHistory,
   Link: ({ children }: any) => children,
 }));
 
-vi.mock('@/services/ant-design-pro/api', () => ({
-  currentUser: mockQueryCurrentUser,
+vi.mock('@/services/authentication', () => ({
+  fetchCurrentUser: mockFetchCurrentUser,
+  fetchCurrentUserMenus: mockFetchCurrentUserMenus,
 }));
 
 vi.mock('@/components', () => ({
@@ -27,7 +29,6 @@ vi.mock('@/components', () => ({
   DocLink: () => null,
   ErrorBoundary: ({ children }: any) => children,
   Footer: () => null,
-  LangDropdown: () => null,
   OfflineBanner: () => null,
   VersionDropdown: () => null,
 }));
@@ -37,7 +38,14 @@ vi.mock('@ant-design/pro-components', () => ({
 }));
 
 vi.mock('@ant-design/icons', () => ({
+  ApartmentOutlined: () => null,
+  FileSearchOutlined: () => null,
   LinkOutlined: () => null,
+  MenuOutlined: () => null,
+  SafetyOutlined: () => null,
+  SettingOutlined: () => null,
+  TeamOutlined: () => null,
+  UserOutlined: () => null,
 }));
 
 vi.mock('./requestErrorConfig', () => ({
@@ -60,19 +68,17 @@ describe('app getInitialState', () => {
 
   it('should fetch currentUser when not on login page', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: {
-        name: 'Test User',
-        access: 'admin',
-      },
+    mockFetchCurrentUser.mockResolvedValue({
+      realName: 'Test User',
+      roles: ['ROLE_ADMIN'],
     });
 
     const state = await getInitialState();
 
-    expect(mockQueryCurrentUser).toHaveBeenCalled();
+    expect(mockFetchCurrentUser).toHaveBeenCalled();
     expect(state.currentUser).toEqual({
-      name: 'Test User',
-      access: 'admin',
+      realName: 'Test User',
+      roles: ['ROLE_ADMIN'],
     });
     expect(state.settingDrawerOpen).toBe(false);
     expect(state.fetchUserInfo).toBeDefined();
@@ -80,7 +86,7 @@ describe('app getInitialState', () => {
 
   it('should redirect to login when currentUser fetch fails (401)', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockRejectedValue(new Error('401 Unauthorized'));
+    mockFetchCurrentUser.mockRejectedValue(new Error('401 Unauthorized'));
 
     const state = await getInitialState();
 
@@ -100,7 +106,7 @@ describe('app getInitialState', () => {
 
     const state = await getInitialState();
 
-    expect(mockQueryCurrentUser).not.toHaveBeenCalled();
+    expect(mockFetchCurrentUser).not.toHaveBeenCalled();
     expect(state.currentUser).toBeUndefined();
     expect(state.fetchUserInfo).toBeDefined();
   });
@@ -112,7 +118,7 @@ describe('app getInitialState', () => {
       search: '?page=2',
       hash: '#section',
     };
-    mockQueryCurrentUser.mockRejectedValue(new Error('401'));
+    mockFetchCurrentUser.mockRejectedValue(new Error('401'));
 
     await getInitialState();
 
@@ -123,9 +129,7 @@ describe('app getInitialState', () => {
 
   it('should include default settings in initial state', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'User' },
-    });
+    mockFetchCurrentUser.mockResolvedValue({ realName: 'User' });
 
     const state = await getInitialState();
 
@@ -134,13 +138,41 @@ describe('app getInitialState', () => {
 
   it('fetchUserInfo should return user data on success', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'Fetched User', access: 'user' },
+    mockFetchCurrentUser.mockResolvedValue({
+      realName: 'Fetched User',
+      roles: ['ROLE_USER'],
     });
 
     const state = await getInitialState();
 
     const user = await state.fetchUserInfo?.();
-    expect(user).toEqual({ name: 'Fetched User', access: 'user' });
+    expect(user).toEqual({
+      realName: 'Fetched User',
+      roles: ['ROLE_USER'],
+    });
+  });
+
+  it('should render backend menu names without React Intl lookup', async () => {
+    const { layout } = await import('./app');
+    mockFetchCurrentUserMenus.mockResolvedValue([
+      {
+        name: '系统管理',
+        path: '/system',
+        children: [{ name: '用户管理', path: '/system/users' }],
+      },
+    ]);
+
+    const layoutConfig = layout({
+      initialState: { settings: {} },
+      setInitialState: vi.fn(),
+    } as any);
+    const menuData = await (layoutConfig.menu as any).request();
+
+    expect(layoutConfig.menu).toMatchObject({ locale: false });
+    expect(menuData[0]).toMatchObject({
+      name: '系统管理',
+      locale: false,
+      children: [{ name: '用户管理', locale: false }],
+    });
   });
 });

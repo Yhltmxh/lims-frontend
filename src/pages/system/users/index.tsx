@@ -1,0 +1,140 @@
+import type { ProColumns } from '@ant-design/pro-components';
+import { ProFormSelect, ProFormText } from '@ant-design/pro-components';
+import { useAccess } from '@umijs/max';
+import { Tag } from 'antd';
+import SystemCrudPage from '@/components/SystemCrudPage';
+import { getDepartmentTree } from '@/services/lims-api/departments';
+import { listRoles } from '@/services/lims-api/roles';
+import {
+  createUser,
+  deleteUsers,
+  listUsers,
+  updateUser,
+} from '@/services/lims-api/users';
+import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
+import { createPageRequest } from '@/utils/proTableRequest';
+import { flattenTree, type TreeNode } from '@/utils/tree';
+
+const columns: ProColumns<API.UserVO>[] = [
+  { title: '用户名', dataIndex: 'username' },
+  { title: '姓名', dataIndex: 'realName', search: false },
+  { title: '部门', dataIndex: 'deptName', search: false },
+  {
+    title: '角色',
+    dataIndex: 'roleNames',
+    search: false,
+    render: (_, record) =>
+      record.roleNames?.map((role) => <Tag key={role}>{role}</Tag>),
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    valueEnum: {
+      0: { text: '禁用', status: 'Error' },
+      1: { text: '启用', status: 'Success' },
+    },
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'createTime',
+    valueType: 'dateTime',
+    search: false,
+  },
+];
+
+const request = createPageRequest<API.UserVO, Record<string, unknown>>(
+  (params) => listUsers(params as API.listUsersParams),
+);
+
+export default function UsersPage() {
+  const access = useAccess();
+  return (
+    <SystemCrudPage<API.UserVO, Record<string, unknown>>
+      title="用户"
+      columns={columns}
+      request={request}
+      permissionPrefix="organize:user"
+      can={access.hasPermission}
+      onCreate={async (values) => {
+        assertSuccessfulResponse(
+          await createUser(values as unknown as API.UserCreateDTO),
+        );
+      }}
+      onUpdate={async (id, values) => {
+        assertSuccessfulResponse(
+          await updateUser({ id }, values as unknown as API.UserUpdateDTO),
+        );
+      }}
+      onDelete={async (id) => {
+        assertSuccessfulResponse(await deleteUsers([id]));
+      }}
+      renderForm={(editing) => (
+        <>
+          {!editing && (
+            <>
+              <ProFormText
+                name="username"
+                label="用户名"
+                rules={[{ required: true }]}
+              />
+              <ProFormText.Password
+                name="password"
+                label="初始密码"
+                rules={[{ required: true, min: 6 }]}
+              />
+            </>
+          )}
+          <ProFormText
+            name="realName"
+            label="姓名"
+            rules={[{ required: true }]}
+          />
+          <ProFormText name="phone" label="手机号" />
+          <ProFormText name="email" label="邮箱" />
+          <ProFormSelect
+            name="gender"
+            label="性别"
+            options={[
+              { label: '未知', value: 0 },
+              { label: '男', value: 1 },
+              { label: '女', value: 2 },
+            ]}
+          />
+          <ProFormSelect
+            name="deptId"
+            label="部门"
+            request={async () =>
+              flattenTree(
+                unwrapResponse(
+                  await getDepartmentTree(),
+                ) as TreeNode<API.DeptVO>[],
+              ).map((dept) => ({ label: dept.name, value: dept.id }))
+            }
+          />
+          <ProFormSelect
+            name="roleIds"
+            label="角色"
+            mode="multiple"
+            rules={[{ required: !editing }]}
+            request={async () =>
+              unwrapResponse(
+                await listRoles({ pageNum: 1, pageSize: 200 }),
+              ).records.map((role) => ({ label: role.label, value: role.id }))
+            }
+          />
+          {editing && (
+            <ProFormSelect
+              name="status"
+              label="状态"
+              options={[
+                { label: '启用', value: 1 },
+                { label: '禁用', value: 0 },
+              ]}
+            />
+          )}
+          {editing && <ProFormText name="version" hidden />}
+        </>
+      )}
+    />
+  );
+}

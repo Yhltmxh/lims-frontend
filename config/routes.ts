@@ -17,19 +17,49 @@ export default [
     component: './Welcome',
   },
   {
-    path: '/admin',
-    name: '管理页',
-    icon: 'crown',
-    access: 'canAdmin',
+    path: '/system',
+    name: '系统管理',
+    icon: 'setting',
     routes: [
       {
-        path: '/admin',
-        redirect: '/admin/sub-page',
+        path: '/system',
+        redirect: '/system/users',
       },
       {
-        path: '/admin/sub-page',
-        name: 'sub-page',
-        component: './Admin',
+        path: '/system/users',
+        name: '用户管理',
+        access: 'canViewUsers',
+        component: './system/users',
+      },
+      {
+        path: '/system/roles',
+        name: '角色管理',
+        access: 'canViewRoles',
+        component: './system/roles',
+      },
+      {
+        path: '/system/departments',
+        name: '部门管理',
+        access: 'canViewDepartments',
+        component: './system/departments',
+      },
+      {
+        path: '/system/permissions',
+        name: '权限管理',
+        access: 'canViewPermissions',
+        component: './system/permissions',
+      },
+      {
+        path: '/system/menus',
+        name: '菜单管理',
+        access: 'canViewMenus',
+        component: './system/menus',
+      },
+      {
+        path: '/system/logs',
+        name: '操作日志',
+        access: 'canViewLogs',
+        component: './system/logs',
       },
     ],
   },
@@ -41,7 +71,7 @@ export default [
   },
   {
     path: '/',
-    redirect: '/welcome',
+    redirect: '/system/users',
   },
   {
     component: './exception/404',

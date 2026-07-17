@@ -1,8 +1,21 @@
-import { LinkOutlined } from '@ant-design/icons';
-import type { Settings as LayoutSettings } from '@ant-design/pro-components';
+import {
+  ApartmentOutlined,
+  FileSearchOutlined,
+  LinkOutlined,
+  MenuOutlined,
+  SafetyOutlined,
+  SettingOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import type {
+  Settings as LayoutSettings,
+  MenuDataItem,
+} from '@ant-design/pro-components';
 import { SettingDrawer } from '@ant-design/pro-components';
 import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
 import { history, Link } from '@umijs/max';
+import { App } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import React from 'react';
@@ -15,33 +28,55 @@ import {
   DocLink,
   ErrorBoundary,
   Footer,
-  LangDropdown,
   OfflineBanner,
   VersionDropdown,
 } from '@/components';
-import { currentUser as queryCurrentUser } from '@/services/ant-design-pro/api';
+import GlobalFeedback from '@/components/GlobalFeedback';
+import {
+  fetchCurrentUser,
+  fetchCurrentUserMenus,
+} from '@/services/authentication';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 
 const isDev = process.env.NODE_ENV === 'development';
 const loginPath = '/user/login';
 
+type LimsMenuItem = API.MenuRouteVO & { children?: LimsMenuItem[] };
+
+const menuIcons: Record<string, React.ReactNode> = {
+  ApartmentOutlined: <ApartmentOutlined />,
+  FileSearchOutlined: <FileSearchOutlined />,
+  MenuOutlined: <MenuOutlined />,
+  SafetyOutlined: <SafetyOutlined />,
+  SettingOutlined: <SettingOutlined />,
+  TeamOutlined: <TeamOutlined />,
+  UserOutlined: <UserOutlined />,
+};
+
+const toMenuData = (items: LimsMenuItem[]): MenuDataItem[] =>
+  items.map(({ children, icon, ...item }) => ({
+    ...item,
+    // Backend menu names are already display text. Prevent ProLayout from
+    // turning them into React Intl keys such as `menu.系统管理.用户管理`.
+    locale: false,
+    icon: icon ? menuIcons[icon] : undefined,
+    children: children ? toMenuData(children) : undefined,
+  }));
+
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
  * */
 export async function getInitialState(): Promise<{
   settings?: Partial<LayoutSettings>;
-  currentUser?: API.CurrentUser;
+  currentUser?: API.UserInfoVO;
   loading?: boolean;
-  fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
+  fetchUserInfo?: () => Promise<API.UserInfoVO | undefined>;
   settingDrawerOpen?: boolean;
 }> {
   const fetchUserInfo = async () => {
     try {
-      const msg = await queryCurrentUser({
-        skipErrorHandler: true,
-      });
-      return msg.data;
+      return await fetchCurrentUser();
     } catch (_error) {
       const { pathname, search, hash } = history.location;
       history.replace(
@@ -78,6 +113,11 @@ export const layout: RunTimeLayoutConfig = ({
   setInitialState,
 }) => {
   return {
+    menu: {
+      locale: false,
+      request: async () =>
+        toMenuData((await fetchCurrentUserMenus()) as LimsMenuItem[]),
+    },
     menuItemRender: (item, dom) => {
       if (item.path) {
         return (
@@ -88,20 +128,15 @@ export const layout: RunTimeLayoutConfig = ({
       }
       return dom;
     },
-    actionsRender: () => {
-      // `locale: false` opts out of the language switcher. ProLayout's own
-      // `locale` prop is a locale string, so narrow to the boolean toggle here.
-      const localeEnabled =
-        (initialState?.settings as { locale?: boolean })?.locale !== false;
-      return [
-        <DocLink key="doc" />,
-        <VersionDropdown key="version" />,
-        localeEnabled && <LangDropdown key="lang" />,
-      ].filter(Boolean);
-    },
+    actionsRender: () => [
+      <DocLink key="doc" />,
+      <VersionDropdown key="version" />,
+    ],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
-      title: 'ProUser',
+      title:
+        initialState?.currentUser?.realName ??
+        initialState?.currentUser?.username,
       render: (_, avatarChildren) => (
         <AvatarDropdown>{avatarChildren}</AvatarDropdown>
       ),
@@ -190,15 +225,16 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  baseURL: isDev ? '' : 'https://pro-api.ant-design-demo.workers.dev',
+  baseURL: process.env.API_BASE_URL || '',
   ...errorConfig,
 };
 
 export function rootContainer(container: React.ReactNode) {
   return (
-    <>
+    <App>
+      <GlobalFeedback />
       <OfflineBanner />
       <ErrorBoundary>{container}</ErrorBoundary>
-    </>
+    </App>
   );
 }

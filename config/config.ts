@@ -200,11 +200,24 @@ export default defineConfig({
    */
   openAPI: [
     {
+      projectName: 'lims-api',
       requestLibPath: "import { request } from '@umijs/max'",
-      // 或者使用在线的版本
-      // schemaPath: "https://gw.alipayobjects.com/os/antfincdn/M%24jrzTTYJN/oneapi.json"
-      schemaPath: join(__dirname, 'oneapi.json'),
+      schemaPath: 'http://localhost:8080/v3/api-docs',
       mock: false,
+      hook: {
+        customClassName: (tagName = 'api') =>
+          (
+            ({
+              yonghuguanli: 'users',
+              jiaoseguanli: 'roles',
+              quanxianguanli: 'permissions',
+              caidanguanli: 'menus',
+              bumenguanli: 'departments',
+              renzhengguanli: 'auth',
+              caozuorizhi: 'operationLogs',
+            }) as Record<string, string>
+          )[tagName] ?? tagName,
+      },
     },
   ],
 
@@ -229,6 +242,7 @@ export default defineConfig({
   define: {
     'process.env.CI': process.env.CI,
     'process.env.COMMIT_HASH': commitHash,
+    'process.env.API_BASE_URL': process.env.API_BASE_URL ?? '',
     __APP_VERSION__: require('./../package.json').version,
     __UMI_VERSION__: require('@umijs/max/package.json').version,
     __UTOO_VERSION__: require('@utoo/pack/package.json').version,
