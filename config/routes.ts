@@ -23,7 +23,7 @@ export default [
     routes: [
       {
         path: '/system',
-        redirect: '/system/users',
+        redirect: '/welcome',
       },
       {
         path: '/system/users',
@@ -71,7 +71,7 @@ export default [
   },
   {
     path: '/',
-    redirect: '/system/users',
+    redirect: '/welcome',
   },
   {
     component: './exception/404',

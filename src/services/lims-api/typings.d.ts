@@ -184,6 +184,12 @@ declare namespace API {
     requiredPermissionId?: number;
   };
 
+  type MenuPermissionOptionVO = {
+    id?: number;
+    name?: string;
+    code?: string;
+  };
+
   type MenuRouteVO = {
     key?: string;
     name?: string;
@@ -323,6 +329,12 @@ declare namespace API {
     code: number;
     message: string;
     data?: DeptVO[];
+  };
+
+  type ResultListMenuPermissionOptionVO = {
+    code: number;
+    message: string;
+    data?: MenuPermissionOptionVO[];
   };
 
   type ResultListMenuRouteVO = {
@@ -524,6 +536,7 @@ declare namespace API {
     avatar?: string;
     permissions?: string[];
     roles?: string[];
+    nextPermissionBoundary?: string;
   };
 
   type UserPermissionAuditVO = {

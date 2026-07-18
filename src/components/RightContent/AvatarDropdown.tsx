@@ -41,18 +41,9 @@ const loginOut = async () => {
   } catch {
     // Local logout has already cleared user state; redirect should still proceed.
   }
-  const { search, pathname } = window.location;
-  const urlParams = new URL(window.location.href).searchParams;
-  const searchParams = new URLSearchParams({
-    redirect: pathname + search,
-  });
-  const redirect = urlParams.get('redirect');
-  if (window.location.pathname !== '/user/login' && !redirect) {
-    history.replace({
-      pathname: '/user/login',
-      search: searchParams.toString(),
-    });
-  }
+  // An explicit logout starts a new session. Do not send the next login back
+  // to a protected page that the next account may not be allowed to access.
+  history.replace({ pathname: '/user/login', search: '' });
 };
 
 export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({

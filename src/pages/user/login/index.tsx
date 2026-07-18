@@ -11,24 +11,7 @@ import { createStyles } from 'antd-style';
 import React, { startTransition, useState } from 'react';
 import { loginWithPassword } from '@/services/authentication';
 import Settings from '../../../../config/defaultSettings';
-
-/**
- * Validate redirect URL to prevent open redirect attacks.
- * Only allow same-origin relative paths starting with '/'.
- */
-const getSafeRedirectUrl = (redirect: string | null): string => {
-  if (!redirect?.startsWith('/')) return '/';
-
-  if (redirect.startsWith('//')) return '/';
-
-  try {
-    const parsed = new URL(redirect, window.location.origin);
-    if (parsed.origin !== window.location.origin) return '/';
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-  } catch {
-    return '/';
-  }
-};
+import { getSafeRedirectUrl } from './redirect';
 
 const useStyles = createStyles(({ token }) => {
   return {

@@ -32,6 +32,9 @@ import {
   VersionDropdown,
 } from '@/components';
 import GlobalFeedback from '@/components/GlobalFeedback';
+import PermissionStateSync, {
+  permissionStateKey,
+} from '@/components/PermissionStateSync';
 import {
   fetchCurrentUser,
   fetchCurrentUserMenus,
@@ -115,6 +118,9 @@ export const layout: RunTimeLayoutConfig = ({
   return {
     menu: {
       locale: false,
+      params: {
+        authorization: permissionStateKey(initialState?.currentUser),
+      },
       request: async () =>
         toMenuData((await fetchCurrentUserMenus()) as LimsMenuItem[]),
     },
@@ -193,6 +199,12 @@ export const layout: RunTimeLayoutConfig = ({
       // if (initialState?.loading) return <PageLoading />;
       return (
         <>
+          <PermissionStateSync
+            currentUser={initialState?.currentUser}
+            onChange={(currentUser) => {
+              setInitialState((state) => ({ ...state, currentUser }));
+            }}
+          />
           {children}
           <SettingDrawer
             disableUrlParams

@@ -80,6 +80,19 @@ export async function updateMenu(
   });
 }
 
+/** 查询菜单可绑定权限 GET /system/menus/permission-options */
+export async function listMenuPermissionOptions(options?: {
+  [key: string]: any;
+}) {
+  return request<API.ResultListMenuPermissionOptionVO>(
+    "/system/menus/permission-options",
+    {
+      method: "GET",
+      ...(options || {}),
+    }
+  );
+}
+
 /** 获取菜单树 GET /system/menus/tree */
 export async function getMenuTree(options?: { [key: string]: any }) {
   return request<API.ResultListMenuVO>("/system/menus/tree", {

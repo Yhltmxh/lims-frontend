@@ -10,6 +10,7 @@ import {
   createMenu,
   deleteMenus,
   getMenuTree,
+  listMenuPermissionOptions,
   listMenus,
   updateMenu,
 } from '@/services/lims-api/menus';
@@ -81,6 +82,22 @@ export default function MenusPage() {
           <ProFormText name="path" label="路由路径" />
           <ProFormText name="component" label="组件路径" />
           <ProFormText name="icon" label="图标" />
+          <ProFormSelect
+            name="requiredPermissionId"
+            label="所需权限"
+            initialValue={0}
+            showSearch={{ optionFilterProp: 'label' }}
+            request={async () => [
+              { label: '无需权限（仅作为目录）', value: 0 },
+              ...unwrapResponse(await listMenuPermissionOptions()).map(
+                (permission) => ({
+                  label: `${permission.name}（${permission.code}）`,
+                  value: permission.id,
+                }),
+              ),
+            ]}
+            rules={[{ required: true }]}
+          />
           <ProFormDigit
             name="sortOrder"
             label="排序"

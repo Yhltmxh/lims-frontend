@@ -2,7 +2,6 @@ import type { ProColumns } from '@ant-design/pro-components';
 import { ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { useAccess } from '@umijs/max';
 import SystemCrudPage from '@/components/SystemCrudPage';
-import { listMenus } from '@/services/lims-api/menus';
 import { listPermissions } from '@/services/lims-api/permissions';
 import {
   createRole,
@@ -94,16 +93,6 @@ export default function RolesPage() {
                 label: `${item.name}（${item.code}）`,
                 value: item.id,
               }))
-            }
-          />
-          <ProFormSelect
-            name="menuIds"
-            label="菜单"
-            mode="multiple"
-            request={async () =>
-              unwrapResponse(
-                await listMenus({ pageNum: 1, pageSize: 200 }),
-              ).records.map((item) => ({ label: item.name, value: item.id }))
             }
           />
           {editing && <ProFormText name="version" hidden />}
