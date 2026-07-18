@@ -215,6 +215,7 @@ export default defineConfig({
               bumenguanli: 'departments',
               renzhengguanli: 'auth',
               caozuorizhi: 'operationLogs',
+              yonghuzhijiequanxian: 'userPermissions',
             }) as Record<string, string>
           )[tagName] ?? tagName,
       },

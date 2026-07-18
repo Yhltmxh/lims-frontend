@@ -7,6 +7,10 @@ declare namespace API {
     id: number;
   };
 
+  type createUserPermissionGrantParams = {
+    userId: number;
+  };
+
   type CursorPageVOLogVO = {
     records: LogVO[];
     nextCursor?: number;
@@ -44,6 +48,24 @@ declare namespace API {
     createTime?: string;
   };
 
+  type EffectivePermissionVO = {
+    permissions?: string[];
+    rolePermissions?: string[];
+    allowPermissions?: string[];
+    denyPermissions?: string[];
+    roles?: string[];
+    superAdmin?: boolean;
+    nextBoundary?: string;
+  };
+
+  type ForceLogoutDTO = {
+    reason: string;
+  };
+
+  type forceLogoutUserParams = {
+    userId: number;
+  };
+
   type getDepartmentByIdParams = {
     id: number;
   };
@@ -62,6 +84,10 @@ declare namespace API {
 
   type getUserByIdParams = {
     id: number;
+  };
+
+  type getUserEffectivePermissionsParams = {
+    userId: number;
   };
 
   type listDepartmentsParams = {
@@ -101,6 +127,14 @@ declare namespace API {
     status?: number;
     pageNum?: number;
     pageSize?: number;
+  };
+
+  type listUserPermissionAuditsParams = {
+    userId: number;
+  };
+
+  type listUserPermissionGrantsParams = {
+    userId: number;
   };
 
   type listUsersParams = {
@@ -147,6 +181,7 @@ declare namespace API {
     sortOrder?: number;
     hidden?: number;
     status?: number;
+    requiredPermissionId?: number;
   };
 
   type MenuRouteVO = {
@@ -166,6 +201,7 @@ declare namespace API {
     sortOrder?: number;
     hidden?: number;
     status?: number;
+    requiredPermissionId?: number;
     version?: number;
   };
 
@@ -179,6 +215,7 @@ declare namespace API {
     sortOrder?: number;
     hidden?: number;
     status?: number;
+    requiredPermissionId?: number;
     version?: number;
     createTime?: string;
   };
@@ -232,6 +269,12 @@ declare namespace API {
     status?: number;
   };
 
+  type PermissionOptionVO = {
+    id?: number;
+    name?: string;
+    code?: string;
+  };
+
   type PermissionUpdateDTO = {
     name?: string;
     code?: string;
@@ -270,6 +313,12 @@ declare namespace API {
     data?: DeptVO;
   };
 
+  type ResultEffectivePermissionVO = {
+    code: number;
+    message: string;
+    data?: EffectivePermissionVO;
+  };
+
   type ResultListDeptVO = {
     code: number;
     message: string;
@@ -286,6 +335,24 @@ declare namespace API {
     code: number;
     message: string;
     data?: MenuVO[];
+  };
+
+  type ResultListPermissionOptionVO = {
+    code: number;
+    message: string;
+    data?: PermissionOptionVO[];
+  };
+
+  type ResultListUserPermissionAuditVO = {
+    code: number;
+    message: string;
+    data?: UserPermissionAuditVO[];
+  };
+
+  type ResultListUserPermissionVO = {
+    code: number;
+    message: string;
+    data?: UserPermissionVO[];
   };
 
   type ResultLoginVO = {
@@ -372,6 +439,11 @@ declare namespace API {
     data?: Record<string, any>;
   };
 
+  type revokeUserPermissionGrantParams = {
+    userId: number;
+    grantId: number;
+  };
+
   type RoleCreateDTO = {
     name: string;
     label: string;
@@ -429,6 +501,11 @@ declare namespace API {
     id: number;
   };
 
+  type updateUserPermissionGrantParams = {
+    userId: number;
+    grantId: number;
+  };
+
   type UserCreateDTO = {
     username: string;
     password: string;
@@ -447,6 +524,59 @@ declare namespace API {
     avatar?: string;
     permissions?: string[];
     roles?: string[];
+  };
+
+  type UserPermissionAuditVO = {
+    id?: number;
+    grantId?: number;
+    userId?: number;
+    permissionId?: number;
+    operation?: string;
+    beforeData?: string;
+    afterData?: string;
+    reason?: string;
+    operatorId?: number;
+    operatorUsername?: string;
+    requestId?: string;
+    ip?: string;
+    createTime?: string;
+  };
+
+  type UserPermissionCreateDTO = {
+    permissionId: number;
+    effect: number;
+    validFrom?: string;
+    expiresAt?: string;
+    reason: string;
+  };
+
+  type UserPermissionRevokeDTO = {
+    reason: string;
+  };
+
+  type UserPermissionUpdateDTO = {
+    effect?: number;
+    validFrom?: string;
+    expiresAt?: string;
+    reason: string;
+    version?: number;
+  };
+
+  type UserPermissionVO = {
+    id?: number;
+    userId?: number;
+    permissionId?: number;
+    permissionName?: string;
+    permissionCode?: string;
+    effect?: number;
+    validFrom?: string;
+    expiresAt?: string;
+    reason?: string;
+    grantBy?: number;
+    grantByName?: string;
+    effective?: boolean;
+    version?: number;
+    createTime?: string;
   };
 
   type UserUpdateDTO = {

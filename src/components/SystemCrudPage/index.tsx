@@ -22,6 +22,7 @@ export type SystemCrudPageProps<T extends Row, P extends Params> = {
   onCreate: (values: Record<string, unknown>) => Promise<void>;
   onUpdate: (id: number, values: Record<string, unknown>) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
+  renderActions?: (record: T) => ReactNode[];
 };
 
 export default function SystemCrudPage<T extends Row, P extends Params>({
@@ -34,6 +35,7 @@ export default function SystemCrudPage<T extends Row, P extends Params>({
   onCreate,
   onUpdate,
   onDelete,
+  renderActions,
 }: SystemCrudPageProps<T, P>) {
   const actionRef = useRef<ActionType | undefined>(undefined);
   const [editing, setEditing] = useState<T>();
@@ -45,7 +47,7 @@ export default function SystemCrudPage<T extends Row, P extends Params>({
     {
       title: '操作',
       valueType: 'option',
-      width: 140,
+      width: renderActions ? 300 : 140,
       render: (_, record) =>
         [
           can(`${permissionPrefix}:edit`) && (
@@ -76,6 +78,7 @@ export default function SystemCrudPage<T extends Row, P extends Params>({
               </Button>
             </Popconfirm>
           ),
+          ...(renderActions?.(record) ?? []),
         ].filter(Boolean),
     },
   ];

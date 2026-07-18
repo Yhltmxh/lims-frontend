@@ -1,7 +1,8 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { useAccess } from '@umijs/max';
-import { Tag } from 'antd';
+import { App, Button, Input, Tag } from 'antd';
+import { useState } from 'react';
 import SystemCrudPage from '@/components/SystemCrudPage';
 import { getDepartmentTree } from '@/services/lims-api/departments';
 import { listRoles } from '@/services/lims-api/roles';
@@ -14,6 +15,8 @@ import {
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 import { flattenTree, type TreeNode } from '@/utils/tree';
+import { forceLogoutUser } from '@/services/lims-api/userPermissions';
+import UserPermissionDrawer from './UserPermissionDrawer';
 
 const columns: ProColumns<API.UserVO>[] = [
   { title: '用户名', dataIndex: 'username' },
@@ -48,28 +51,75 @@ const request = createPageRequest<API.UserVO, Record<string, unknown>>(
 
 export default function UsersPage() {
   const access = useAccess();
+  const { message, modal } = App.useApp();
+  const [permissionUser, setPermissionUser] = useState<API.UserVO>();
+
+  const forceLogout = (user: API.UserVO) => {
+    let reason = '';
+    modal.confirm({
+      title: `强制 ${user.realName ?? user.username ?? '该用户'} 下线？`,
+      content: (
+        <Input.TextArea
+          className="mt-4"
+          rows={3}
+          maxLength={256}
+          showCount
+          placeholder="请输入强制下线原因"
+          onChange={(event) => {
+            reason = event.target.value;
+          }}
+        />
+      ),
+      okText: '强制下线',
+      okButtonProps: { danger: true },
+      async onOk() {
+        if (!reason.trim()) {
+          throw new Error('请输入强制下线原因');
+        }
+        if (!user.id) return;
+        assertSuccessfulResponse(
+          await forceLogoutUser({ userId: user.id }, { reason: reason.trim() }),
+        );
+        message.success('用户全部会话已下线');
+      },
+    });
+  };
+
   return (
-    <SystemCrudPage<API.UserVO, Record<string, unknown>>
-      title="用户"
-      columns={columns}
-      request={request}
-      permissionPrefix="organize:user"
-      can={access.hasPermission}
-      onCreate={async (values) => {
-        assertSuccessfulResponse(
-          await createUser(values as unknown as API.UserCreateDTO),
-        );
-      }}
-      onUpdate={async (id, values) => {
-        assertSuccessfulResponse(
-          await updateUser({ id }, values as unknown as API.UserUpdateDTO),
-        );
-      }}
-      onDelete={async (id) => {
-        assertSuccessfulResponse(await deleteUsers([id]));
-      }}
-      renderForm={(editing) => (
-        <>
+    <>
+      <SystemCrudPage<API.UserVO, Record<string, unknown>>
+        title="用户"
+        columns={columns}
+        request={request}
+        permissionPrefix="organize:user"
+        can={access.hasPermission}
+        onCreate={async (values) => {
+          assertSuccessfulResponse(
+            await createUser(values as unknown as API.UserCreateDTO),
+          );
+        }}
+        onUpdate={async (id, values) => {
+          assertSuccessfulResponse(
+            await updateUser({ id }, values as unknown as API.UserUpdateDTO),
+          );
+        }}
+        onDelete={async (id) => {
+          assertSuccessfulResponse(await deleteUsers([id]));
+        }}
+        renderActions={(record) => [
+          access.hasPermission('organize:user-permission:list') ? (
+            <Button key="permissions" type="link" onClick={() => setPermissionUser(record)}>
+              权限
+            </Button>
+          ) : null,
+          access.hasPermission('organize:user:force-logout') ? (
+            <Button key="force-logout" danger type="link" onClick={() => forceLogout(record)}>
+              强制下线
+            </Button>
+          ) : null,
+        ].filter(Boolean)}
+        renderForm={(editing) => (
+          <>
           {!editing && (
             <>
               <ProFormText
@@ -133,8 +183,15 @@ export default function UsersPage() {
             />
           )}
           {editing && <ProFormText name="version" hidden />}
-        </>
-      )}
-    />
+          </>
+        )}
+      />
+      <UserPermissionDrawer
+        open={Boolean(permissionUser)}
+        user={permissionUser}
+        can={access.hasPermission}
+        onClose={() => setPermissionUser(undefined)}
+      />
+    </>
   );
 }
