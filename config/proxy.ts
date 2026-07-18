@@ -11,13 +11,10 @@
  */
 export default {
   dev: {
-    '/auth/': {
+    '/api/': {
       target: process.env.LIMS_API_TARGET ?? 'http://localhost:8080',
       changeOrigin: true,
-    },
-    '/system/': {
-      target: process.env.LIMS_API_TARGET ?? 'http://localhost:8080',
-      changeOrigin: true,
+      pathRewrite: { '^/api': '' },
     },
   },
   /**

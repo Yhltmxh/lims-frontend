@@ -225,7 +225,7 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  baseURL: process.env.API_BASE_URL || '',
+  baseURL: process.env.API_BASE_URL || (isDev ? '/api' : ''),
   ...errorConfig,
 };
 

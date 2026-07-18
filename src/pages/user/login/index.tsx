@@ -9,7 +9,6 @@ import { Helmet, useModel } from '@umijs/max';
 import { Alert, App, Button } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { startTransition, useState } from 'react';
-import { Footer } from '@/components';
 import { loginWithPassword } from '@/services/authentication';
 import Settings from '../../../../config/defaultSettings';
 
@@ -125,8 +124,8 @@ const Login: React.FC = () => {
             maxWidth: '75vw',
           }}
           logo={<img alt="logo" src="/logo.svg" />}
-          title="Ant Design"
-          subTitle={'Ant Design 是西湖区最具影响力的 Web 设计规范'}
+          title="LIMS"
+          subTitle="实验室信息管理系统"
           initialValues={{
             autoLogin: true,
           }}
@@ -173,7 +172,6 @@ const Login: React.FC = () => {
           </div>
         </LoginForm>
       </div>
-      <Footer />
     </div>
   );
 };
