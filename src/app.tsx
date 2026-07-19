@@ -1,6 +1,7 @@
 import {
   ApartmentOutlined,
   FileSearchOutlined,
+  HomeOutlined,
   LinkOutlined,
   MenuOutlined,
   SafetyOutlined,
@@ -25,11 +26,9 @@ dayjs.extend(relativeTime);
 
 import {
   AvatarDropdown,
-  DocLink,
   ErrorBoundary,
   Footer,
   OfflineBanner,
-  VersionDropdown,
 } from '@/components';
 import GlobalFeedback from '@/components/GlobalFeedback';
 import PermissionStateSync, {
@@ -50,9 +49,11 @@ type LimsMenuItem = API.MenuRouteVO & { children?: LimsMenuItem[] };
 const menuIcons: Record<string, React.ReactNode> = {
   ApartmentOutlined: <ApartmentOutlined />,
   FileSearchOutlined: <FileSearchOutlined />,
+  HomeOutlined: <HomeOutlined />,
   MenuOutlined: <MenuOutlined />,
   SafetyOutlined: <SafetyOutlined />,
   SettingOutlined: <SettingOutlined />,
+  system: <SettingOutlined />,
   TeamOutlined: <TeamOutlined />,
   UserOutlined: <UserOutlined />,
 };
@@ -134,10 +135,7 @@ export const layout: RunTimeLayoutConfig = ({
       }
       return dom;
     },
-    actionsRender: () => [
-      <DocLink key="doc" />,
-      <VersionDropdown key="version" />,
-    ],
+    actionsRender: () => [],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
       title:

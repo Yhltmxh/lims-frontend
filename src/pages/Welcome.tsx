@@ -1,181 +1,131 @@
+import {
+  DatabaseOutlined,
+  SafetyCertificateOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
 import { PageContainer } from '@ant-design/pro-components';
-import XMarkdown from '@ant-design/x-markdown';
-import '@ant-design/x-markdown/es/XMarkdown/index.css';
-import enUS from '@root/docs/cheatsheet.en-US.md';
-import zhCN from '@root/docs/cheatsheet.zh-CN.md';
 import { useModel } from '@umijs/max';
-
-import { Card } from 'antd';
-import hljs from 'highlight.js';
+import { Card, Typography } from 'antd';
+import { createStyles } from 'antd-style';
 import React from 'react';
 
-import 'highlight.js/styles/github.css';
-import './Welcome.css';
-import './Welcome-dark.css';
+const { Paragraph, Text, Title } = Typography;
 
-interface InfoCardProps {
-  title: string;
-  index: number;
-  desc: string;
-  href: string;
-}
+const useStyles = createStyles(({ token, css }) => ({
+  hero: css`
+    background: linear-gradient(135deg, ${token.colorPrimaryBg}, ${token.colorBgContainer} 65%);
+  `,
+  heroContent: css`
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 150px;
 
-const InfoCard: React.FC<InfoCardProps> = ({ title, index, desc, href }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={title}>
-    <Card hoverable size="small">
-      <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#1677ff] text-base font-bold text-white">
-          {index}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="mb-1 mt-0 text-sm font-semibold">{title}</h4>
-          <p className="mb-0 line-clamp-2 text-xs text-zinc-500">{desc}</p>
-        </div>
-      </div>
-    </Card>
-  </a>
-);
+    @media (max-width: 576px) {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  `,
+  logo: css`
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+  `,
+  title: css`
+    margin-bottom: 8px !important;
+  `,
+  subtitle: css`
+    margin-bottom: 8px !important;
+    font-size: ${token.fontSizeLG}px;
+  `,
+  grid: css`
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
 
-const mdContent: Record<string, string> = {
-  'zh-CN': zhCN,
-  'en-US': enUS,
-};
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  `,
+  cardTitle: css`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: ${token.colorText};
+  `,
+  cardIcon: css`
+    color: ${token.colorPrimary};
+    font-size: 18px;
+  `,
+  description: css`
+    margin-bottom: 0 !important;
+    color: ${token.colorTextSecondary};
+  `,
+}));
 
-// XMarkdown Renderer passes class names via non-standard props
-interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
-  tag?: string;
-  domNode?: unknown;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  classname?: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  class?: any;
-}
-
-const Heading: React.FC<HeadingProps> = ({
-  tag: Tag = 'h1',
-  children,
-  className,
-  classname,
-  class: htmlClass,
-}) => {
-  // Merge all possible class sources from XMarkdown Renderer
-  const allClasses = [className, classname, htmlClass]
-    .filter(Boolean)
-    .join(' ');
-  // Extract text content from children for id generation
-  const textContent = React.Children.toArray(children)
-    .map((child) => (typeof child === 'string' ? child : ''))
-    .join('');
-  const id = textContent
-    .replace(/[^\w\s一-鿿-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .toLowerCase();
-  const mergedClass = `heading-anchor ${allClasses}`.trim();
-  return (
-    // @ts-expect-error dynamic tag
-    <Tag id={id} className={mergedClass}>
-      <a href={`#${id}`} className="anchor-link">
-        #
-      </a>
-      {children}
-    </Tag>
-  );
-};
-
-const mdComponents = {
-  h1: (props: HeadingProps) => <Heading tag="h1" {...props} />,
-  h2: (props: HeadingProps) => <Heading tag="h2" {...props} />,
-  h3: (props: HeadingProps) => <Heading tag="h3" {...props} />,
-  h4: (props: HeadingProps) => <Heading tag="h4" {...props} />,
-};
-
-const mdConfig = {
-  renderer: {
-    code({ text, lang }: { text: string; lang?: string }) {
-      const langString = (lang || '').trim();
-      let highlighted: string;
-      if (langString && hljs.getLanguage(langString)) {
-        highlighted = hljs.highlight(text.replace(/\n$/, ''), {
-          language: langString,
-        }).value;
-      } else {
-        highlighted = hljs.highlightAuto(text.replace(/\n$/, '')).value;
-      }
-      const classAttr = langString
-        ? ` class="hljs language-${langString}"`
-        : ' class="hljs"';
-      return `<pre><code${classAttr}>${highlighted}\n</code></pre>\n`;
-    },
-  },
-};
-
-const infoCards = [
+const overviewCards = [
   {
-    index: 1,
-    href: 'https://umijs.org/docs/introduce/introduce',
-    title: '了解 umi',
-    descDefault:
-      'umi 是一个可扩展的企业级前端应用框架，以路由为基础，支持配置式路由和约定式路由。',
+    title: '信息集中管理',
+    description: '统一承载海洋中心监测相关数据与业务信息。',
+    icon: <DatabaseOutlined />,
   },
   {
-    index: 2,
-    href: 'https://ant.design',
-    title: '了解 Ant Design',
-    descDefault:
-      'antd 是基于 Ant Design 设计体系的 React UI 组件库，主要用于研发企业级中后台产品。',
+    title: '权限安全可控',
+    description: '按用户职责提供清晰、安全的功能访问范围。',
+    icon: <SafetyCertificateOutlined />,
   },
   {
-    index: 3,
-    href: 'https://procomponents.ant.design',
-    title: '了解 Pro Components',
-    descDefault:
-      'ProComponents 是基于 Ant Design 的高抽象模板组件，以一个组件就是一个页面为开发理念。',
+    title: '协同高效便捷',
+    description: '为后续业务模块提供一致的工作入口。',
+    icon: <TeamOutlined />,
   },
-] as const;
+];
 
 const Welcome: React.FC = () => {
-  const locale = 'zh-CN';
-  const normalizedLocale = locale.toLowerCase();
-  const content =
-    mdContent[locale] ??
-    (normalizedLocale.startsWith('zh')
-      ? mdContent['zh-CN']
-      : mdContent['en-US']);
+  const { styles } = useStyles();
   const { initialState } = useModel('@@initialState');
-  const isDark = initialState?.settings?.navTheme === 'realDark';
+  const displayName =
+    initialState?.currentUser?.realName ??
+    initialState?.currentUser?.username ??
+    '用户';
 
   return (
-    <PageContainer
-      title={
-        <>
-          欢迎使用 Ant Design Pro{' '}
-          <span className="welcome-gradient-title">V6</span>🎉
-        </>
-      }
-    >
-      <div
-        data-theme={isDark ? 'dark' : 'light'}
-        className="flex flex-col gap-6 md:flex-row"
-      >
-        <div className="min-w-0 md:flex-[2] welcome-markdown">
-          <Card>
-            <XMarkdown components={mdComponents} config={mdConfig}>
-              {content}
-            </XMarkdown>
+    <PageContainer title="欢迎">
+      <Card className={styles.hero}>
+        <div className={styles.heroContent}>
+          <img className={styles.logo} src="/logo.svg" alt="MCMIS" />
+          <div>
+            <Title level={2} className={styles.title}>
+              欢迎，{displayName}
+            </Title>
+            <Paragraph className={styles.subtitle}>
+              海洋中心监测信息系统
+            </Paragraph>
+            <Text type="secondary">
+              当前为系统建设阶段，更多业务功能将在后续逐步完善。
+            </Text>
+          </div>
+        </div>
+      </Card>
+
+      <div className={styles.grid}>
+        {overviewCards.map((item) => (
+          <Card
+            key={item.title}
+            size="small"
+            title={
+              <span className={styles.cardTitle}>
+                <span className={styles.cardIcon}>{item.icon}</span>
+                {item.title}
+              </span>
+            }
+          >
+            <Paragraph className={styles.description}>
+              {item.description}
+            </Paragraph>
           </Card>
-        </div>
-        <div className="flex flex-1 flex-col gap-4">
-          {infoCards.map((card) => (
-            <InfoCard
-              key={card.href}
-              index={card.index}
-              href={card.href}
-              title={card.title}
-              desc={card.descDefault}
-            />
-          ))}
-        </div>
+        ))}
       </div>
     </PageContainer>
   );

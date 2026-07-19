@@ -13,7 +13,7 @@ export default [
   {
     path: '/welcome',
     name: '欢迎',
-    icon: 'smile',
+    icon: 'home',
     component: './Welcome',
   },
   {

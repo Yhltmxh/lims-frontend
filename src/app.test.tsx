@@ -40,6 +40,7 @@ vi.mock('@ant-design/pro-components', () => ({
 vi.mock('@ant-design/icons', () => ({
   ApartmentOutlined: () => null,
   FileSearchOutlined: () => null,
+  HomeOutlined: () => null,
   LinkOutlined: () => null,
   MenuOutlined: () => null,
   SafetyOutlined: () => null,
@@ -158,6 +159,7 @@ describe('app getInitialState', () => {
       {
         name: '系统管理',
         path: '/system',
+        icon: 'system',
         children: [{ name: '用户管理', path: '/system/users' }],
       },
     ]);
@@ -174,5 +176,6 @@ describe('app getInitialState', () => {
       locale: false,
       children: [{ name: '用户管理', locale: false }],
     });
+    expect(menuData[0].icon).toBeDefined();
   });
 });
