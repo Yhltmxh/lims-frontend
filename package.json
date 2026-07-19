@@ -1,9 +1,9 @@
 {
-  "name": "ant-design-pro",
+  "name": "mcmis-frontend",
   "version": "6.0.2",
   "private": true,
-  "description": "An out-of-box UI solution for enterprise applications",
-  "repository": "git@github.com:ant-design/ant-design-pro.git",
+  "description": "Marine Center Monitoring Information System frontend",
+  "repository": "git@github.com:Yhltmxh/lims-frontend.git",
   "scripts": {
     "analyze": "cross-env ANALYZE=1 max build",
     "build": "max build",

@@ -5,7 +5,7 @@ import {
   getRsaPublicKey,
   login,
   logout,
-} from '@/services/lims-api/auth';
+} from '@/services/mcmis-api/auth';
 import { clearAuthTokens, setAuthTokens } from '@/utils/auth';
 import {
   assertSuccessfulResponse,

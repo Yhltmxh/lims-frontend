@@ -19,13 +19,13 @@ describe('requestErrorConfig', () => {
     clearAuthTokens();
   });
 
-  it('throws for a non-200 LIMS response', () => {
+  it('throws for a non-200 MCMIS response', () => {
     expect(() => errorThrower?.({ code: 409, message: '数据冲突' })).toThrow(
       '数据冲突',
     );
   });
 
-  it('accepts a successful LIMS response', () => {
+  it('accepts a successful MCMIS response', () => {
     expect(() => errorThrower?.({ code: 200, data: {} })).not.toThrow();
   });
 

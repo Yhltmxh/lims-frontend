@@ -12,7 +12,7 @@ import {
   getDepartmentTree,
   listDepartments,
   updateDepartment,
-} from '@/services/lims-api/departments';
+} from '@/services/mcmis-api/departments';
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 import { flattenTree, type TreeNode } from '@/utils/tree';

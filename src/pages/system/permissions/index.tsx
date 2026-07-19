@@ -11,7 +11,7 @@ import {
   deletePermissions,
   listPermissions,
   updatePermission,
-} from '@/services/lims-api/permissions';
+} from '@/services/mcmis-api/permissions';
 import { assertSuccessfulResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 

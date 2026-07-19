@@ -107,8 +107,8 @@ const Login: React.FC = () => {
             maxWidth: '75vw',
           }}
           logo={<img alt="logo" src="/logo.svg" />}
-          title="LIMS"
-          subTitle="实验室信息管理系统"
+          title="MCMIS"
+          subTitle="海洋中心监测信息系统"
           initialValues={{
             autoLogin: true,
           }}

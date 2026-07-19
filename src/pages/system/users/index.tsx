@@ -4,18 +4,18 @@ import { useAccess } from '@umijs/max';
 import { App, Button, Input, Tag } from 'antd';
 import { useState } from 'react';
 import SystemCrudPage from '@/components/SystemCrudPage';
-import { getDepartmentTree } from '@/services/lims-api/departments';
-import { listRoles } from '@/services/lims-api/roles';
+import { getDepartmentTree } from '@/services/mcmis-api/departments';
+import { listRoles } from '@/services/mcmis-api/roles';
 import {
   createUser,
   deleteUsers,
   listUsers,
   updateUser,
-} from '@/services/lims-api/users';
+} from '@/services/mcmis-api/users';
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 import { flattenTree, type TreeNode } from '@/utils/tree';
-import { forceLogoutUser } from '@/services/lims-api/userPermissions';
+import { forceLogoutUser } from '@/services/mcmis-api/userPermissions';
 import UserPermissionDrawer from './UserPermissionDrawer';
 
 const columns: ProColumns<API.UserVO>[] = [

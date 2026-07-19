@@ -26,7 +26,7 @@ import {
   listUserPermissionOptions,
   revokeUserPermissionGrant,
   updateUserPermissionGrant,
-} from '@/services/lims-api/userPermissions';
+} from '@/services/mcmis-api/userPermissions';
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 
 type GrantFormValues = {

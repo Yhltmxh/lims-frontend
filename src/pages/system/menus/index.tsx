@@ -13,7 +13,7 @@ import {
   listMenuPermissionOptions,
   listMenus,
   updateMenu,
-} from '@/services/lims-api/menus';
+} from '@/services/mcmis-api/menus';
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 import { flattenTree, type TreeNode } from '@/utils/tree';

@@ -12,7 +12,7 @@
 export default {
   dev: {
     '/api/': {
-      target: process.env.LIMS_API_TARGET ?? 'http://localhost:8080',
+      target: process.env.MCMIS_API_TARGET ?? 'http://localhost:8080',
       changeOrigin: true,
       pathRewrite: { '^/api': '' },
     },

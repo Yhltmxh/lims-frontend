@@ -1,7 +1,7 @@
 import type { ProColumns } from '@ant-design/pro-components';
 import { PageContainer, ProTable } from '@ant-design/pro-components';
 import dayjs from 'dayjs';
-import { listOperationLogs } from '@/services/lims-api/operationLogs';
+import { listOperationLogs } from '@/services/mcmis-api/operationLogs';
 import { createCursorRequest } from '@/utils/proTableRequest';
 
 const columns: ProColumns<API.LogVO>[] = [

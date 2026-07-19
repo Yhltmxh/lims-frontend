@@ -2,13 +2,13 @@ import type { ProColumns } from '@ant-design/pro-components';
 import { ProFormSelect, ProFormText } from '@ant-design/pro-components';
 import { useAccess } from '@umijs/max';
 import SystemCrudPage from '@/components/SystemCrudPage';
-import { listPermissions } from '@/services/lims-api/permissions';
+import { listPermissions } from '@/services/mcmis-api/permissions';
 import {
   createRole,
   deleteRoles,
   listRoles,
   updateRole,
-} from '@/services/lims-api/roles';
+} from '@/services/mcmis-api/roles';
 import { assertSuccessfulResponse, unwrapResponse } from '@/utils/apiResponse';
 import { createPageRequest } from '@/utils/proTableRequest';
 
