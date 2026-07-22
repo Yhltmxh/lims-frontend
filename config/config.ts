@@ -43,6 +43,7 @@ export default defineConfig({
    * @doc https://umijs.org/docs/api/config#hash
    */
   hash: true,
+  esbuildMinifyIIFE: true,
 
   publicPath: PUBLIC_PATH,
 
@@ -99,7 +100,6 @@ export default defineConfig({
    * @name manifest 配置
    * @description 生成资源清单，配合 routePrefetch 使用
    */
-  manifest: {},
   //============== 以下都是max的插件配置 ===============
   /**
    * @name 数据流插件
@@ -152,7 +152,8 @@ export default defineConfig({
       variant: 'filled',
       theme: {
         token: {
-          fontFamily: 'AlibabaSans, sans-serif',
+          fontFamily:
+            "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif",
         },
       },
     },
@@ -168,7 +169,6 @@ export default defineConfig({
    * @description 使用 react-query 管理服务端状态
    * @doc https://umijs.org/docs/max/react-query
    */
-  reactQuery: {},
   /**
    * @name 权限插件
    * @description 基于 initialState 的权限插件，必须先打开 initialState
@@ -180,9 +180,6 @@ export default defineConfig({
    * @description 使用 GA4 (gtag.js) 进行站点分析
    * @doc https://umijs.org/docs/max/analytics
    */
-  analytics: {
-    ga_v2: 'G-59NF1VHHPF',
-  },
   /**
    * @name <head> 中额外的 script
    * @description 配置 <head> 中额外的 script
@@ -193,7 +190,7 @@ export default defineConfig({
   ],
 
   //================ pro 插件配置 =================
-  plugins: ['@umijs/max-plugin-openapi', '@umijs/request-record'],
+  plugins: ['@umijs/max-plugin-openapi'],
 
   /**
    * @name openAPI 插件的配置
@@ -226,21 +223,6 @@ export default defineConfig({
 
   tailwindcss: {},
 
-  mock: {
-    include: ['src/pages/**/_mock.ts'],
-    exclude: ['mock/requestRecord.mock.js'],
-  },
-  utoopack: {
-    module: {
-      rules: {
-        '*.md': {
-          loaders: [{ loader: join(__dirname, 'md-raw-loader.cjs') }],
-          as: '*.js',
-        },
-      },
-    },
-  },
-  requestRecord: {},
   exportStatic: {},
   define: {
     'process.env.CI': process.env.CI,

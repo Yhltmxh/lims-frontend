@@ -1,130 +1,44 @@
-# CLAUDE.md
+# MCMIS frontend agent guide
 
 ## Project
 
-Ant Design Pro — React enterprise boilerplate on Umi Max v4, antd v6, ProComponents v3.
+MCMIS（海洋中心监测信息系统）前端，基于 React 19、TypeScript、Umi Max 4、Ant Design 6 和 ProComponents 3。Node.js 版本必须不低于 22，包管理器统一使用 npm，并提交 package-lock.json。
 
 ## Commands
 
-`npm start` (dev+mock), `npm run dev` (no mock), `npm run build` (utoopack), `npm run lint` (Biome+tsc), `npm run test` (Jest), `npx antd lint ./src` (antd-specific checks).
+- npm run dev 或 npm start：启动本地联调环境，不启用 Mock。
+- npm test：运行 Vitest 测试。
+- npm run lint：运行 Biome 和 TypeScript 检查。
+- npx antd lint ./src：检查 Ant Design 用法。
+- npm run build：执行生产构建。
+- npm run openapi：从 http://localhost:8080/v3/api-docs 重新生成接口。
 
-Other: `npm run openapi` (regenerate `src/services/`), `npm run simple` (**irreversible** — commit first), `npm run biome` (auto-fix), `npm run tsc` (type-check only).
+提交前至少执行测试、lint、Ant Design lint 和生产构建。
 
-## Critical Rules
+## Architecture
 
-- **Never edit `src/services/ant-design-pro/`** — auto-generated, regenerate with `npm run openapi`
-- **Biome only** — no ESLint, no Prettier. Both `npm run lint` and `npx antd lint ./src` must pass before commit
-- **Always `npx antd info <Component>` before writing antd code** — don't guess APIs from memory
-- **`npm run simple` is irreversible** — always commit/branch first
-- **Conventional commits** required (commitlint enforced)
-- **TypeScript strict** · **Node ≥ 22** · **`package-lock.json`** (not yarn/pnpm)
-- **`.umi` dir is auto-generated** — delete `src/.umi` and restart if dev server acts up
+- config/routes.ts 静态注册页面；左侧菜单由 GET /auth/menus 按最终有效权限动态返回。
+- src/app.tsx 管理初始用户、ProLayout 菜单和请求基础地址。
+- src/access.ts 根据当前用户角色与权限码提供路由访问判断。
+- src/requestErrorConfig.ts 负责统一响应、Token 注入、刷新和错误处理。
+- src/services/authentication.ts 封装登录、当前用户、菜单和注销流程。
+- src/services/mcmis-api/ 是 OpenAPI 生成目录，禁止手工编辑；应修正后端声明或生成配置后重新生成。
+- 普通分页与日志游标分页统一使用 src/utils/proTableRequest.ts 中的适配器。
 
-## Architecture Essentials
+系统业务文案直接使用中文，不新增业务国际化消息键。后端鉴权是最终安全边界，菜单隐藏和前端路由权限不能代替接口鉴权。
 
-**Config**: `config/config.ts` (defineConfig), `config/routes.ts` (declarative routes). Route `name` → `menu.xxx` i18n key; `access` field gates visibility.
+## Development rules
 
-**Convention files** (`src/`): `app.tsx` (runtime config + `getInitialState`), `access.ts` (permissions), `global.tsx` (side effects), `loading.tsx`, `typings.d.ts`.
+- 使用 Biome，不引入 ESLint 或 Prettier。
+- TypeScript 保持严格类型，不用 any 绕过生成类型或响应结构。
+- 新页面需同时核对静态路由、src/access.ts、后端菜单路径和权限码。
+- 新接口优先完善后端 OpenAPI，再执行 npm run openapi；不要重复手写 URL 和 DTO。
+- 不提交 Token、密码、密钥、真实生产地址或本地环境文件。
+- 不恢复 Ant Design Pro 示例页、Mock、Cloudflare Worker、官方统计 ID 或外部演示服务。
+- 保持改动聚焦，避免无关格式化和大范围重构；提交信息遵守 Conventional Commits。
 
-**Auth**: `getInitialState()` → `GET /api/currentUser`; 401 → redirect login. `access.ts`: `canAdmin = currentUser.access === 'admin'`. Mock creds: `admin`/`ant.design` or `user`/`ant.design`.
+详细流程见 docs/frontend-development-workflow.md。
 
-**State**: `useModel('filename')` for global hooks (`src/models/`). `useModel('@@initialState')` for currentUser/settings. ProTable `request` prop for most data loading. `@tanstack/react-query` for complex server state.
+## Ant Design assistance
 
-**Styling priority**: Tailwind CSS v4 (layout) → antd-style v4 / `createStyles` (theme tokens) → CSS Modules → Less (legacy only).
-
-**Request**: built-in `request` from `@umijs/max`, configured in `src/requestErrorConfig.ts`. Per-page `service.ts` for non-generated APIs.
-
-**i18n**: 8 locales in `src/locales/`. `useIntl().formatMessage({ id, defaultMessage })`.
-
-**Mock**: `mock/` (global) + `src/pages/**/_mock.ts` (co-located). Express-style handlers.
-
-**Cloudflare Worker**: `cloudflare-worker/` — separate Hono app, own `package.json`, not an npm workspace.
-
-## AI Skills
-
-This project ships with two built-in Claude Code Skills (`.claude/skills/`). If you already have these skills in your project, no installation is needed — just run them directly. To update to the latest skill definitions, run `npx skills add ant-design/ant-design-pro`.
-
-### `/pro-upgrade` — Project Upgrade
-
-Run `/pro-upgrade` in Claude Code to auto-upgrade the project to the latest Ant Design Pro version. It diffs the latest template against this project and merges framework changes while preserving business code. Works for any version gap (v5→v6, v6.x→latest, etc.).
-
-### `/antd` — Ant Design CLI
-
-Run `/antd` in Claude Code for any antd-related work. It provides access to `@ant-design/cli` with offline metadata for antd v3/v4/v5/v6. Key commands:
-
-- `npx antd info <Component>` — look up props/API before writing code (mandatory)
-- `npx antd lint ./src` — check for deprecated or problematic usage (must pass before commit)
-- `npx antd demo <Component> <demo>` — get working code examples
-- `npx antd migrate <from> <to>` — migration checklist between major versions
-
-## Page Co-location
-
-Each page dir: `index.tsx`, optional `service.ts`, `_mock.ts`, `data.d.ts`, style files. Keep page-specific code with the page.
-
-# CLAUDE.md
-
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
----
+仓库保留了 .claude/skills/ 和 .agents/skills/ 中的 Ant Design 辅助说明。修改 Ant Design 组件前，可使用 npx antd info <Component> 查看当前版本 API；不要凭旧版本经验猜测属性。

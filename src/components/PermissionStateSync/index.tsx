@@ -18,7 +18,10 @@ export const permissionStateKey = authorizationSignature;
 export default function PermissionStateSync({ currentUser, onChange }: Props) {
   const signature = authorizationSignature(currentUser);
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (!currentUser?.userId) return;

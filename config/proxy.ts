@@ -22,16 +22,17 @@ export default {
    * @doc https://github.com/chimurai/http-proxy-middleware
    */
   test: {
-    // localhost:8000/api/** -> https://pro-api.ant-design-demo.workers.dev/api/**
     '/api/': {
-      target: 'https://pro-api.ant-design-demo.workers.dev',
+      target: process.env.MCMIS_API_TEST_TARGET ?? 'http://localhost:8080',
       changeOrigin: true,
+      pathRewrite: { '^/api': '' },
     },
   },
   pre: {
     '/api/': {
-      target: 'your pre url',
+      target: process.env.MCMIS_API_PRE_TARGET ?? 'http://localhost:8080',
       changeOrigin: true,
+      pathRewrite: { '^/api': '' },
     },
   },
 };

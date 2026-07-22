@@ -13,6 +13,12 @@ import { loginWithPassword } from '@/services/authentication';
 import Settings from '../../../../config/defaultSettings';
 import { getSafeRedirectUrl } from './redirect';
 
+type LoginFormValues = {
+  username?: string;
+  password?: string;
+  autoLogin?: boolean;
+};
+
 const useStyles = createStyles(({ token }) => {
   return {
     lang: {
@@ -31,9 +37,8 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      backgroundImage:
-        "url('https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/V-_oS6r-i7wAAAAAAAAAAAAAFl94AQBr')",
-      backgroundSize: '100% 100%',
+      background:
+        'radial-gradient(circle at 20% 15%, rgba(22, 119, 255, 0.12), transparent 32%), linear-gradient(135deg, #f7fbff 0%, #eef5ff 100%)',
     },
   };
 });
@@ -71,7 +76,7 @@ const Login: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (values: API.LoginParams) => {
+  const handleSubmit = async (values: LoginFormValues) => {
     try {
       if (!values.username || !values.password) return;
       setLoginError(undefined);
@@ -113,7 +118,7 @@ const Login: React.FC = () => {
             autoLogin: true,
           }}
           onFinish={async (values) => {
-            await handleSubmit(values as API.LoginParams);
+            await handleSubmit(values as LoginFormValues);
           }}
         >
           {loginError && <LoginMessage content={loginError} />}

@@ -75,9 +75,9 @@ API_BASE_URL=/api
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm run dev` | 启动无 Mock 的本地联调环境 |
-| `npm start` | 启动默认开发环境 |
-| `npm test -- --run` | 执行一次全部测试 |
+| `npm run dev` | 启动本地联调环境 |
+| `npm start` | 启动本地联调环境（与 dev 等价） |
+| `npm test` | 执行一次全部测试 |
 | `npm run test:watch` | 监听模式执行测试 |
 | `npm run lint` | 执行 Biome 和 TypeScript 检查 |
 | `npx antd lint ./src` | 执行 Ant Design 专项检查 |
@@ -85,7 +85,7 @@ API_BASE_URL=/api
 | `npm run build` | 生产构建 |
 | `npm run preview:build` | 构建并在 8000 端口预览 |
 
-推荐本地联调顺序：先由开发者启动 `mcmis-admin`，确认 `http://localhost:8080/v3/api-docs` 可访问，再启动前端 `npm run dev`。
+推荐本地联调顺序：先由开发者启动后端项目 `../lims-admin`，确认 `http://localhost:8080/v3/api-docs` 可访问，再启动前端 `npm run dev`。
 
 ## 4. 标准开发流程
 
@@ -125,8 +125,6 @@ API_BASE_URL=/api
 5. 页面只调用生成后的接口方法，不手写重复的 URL、请求类型或响应类型。
 
 严禁直接编辑 `src/services/mcmis-api/` 中的生成文件。需要修正方法名、类型或参数时，应修改后端 OpenAPI 声明或 `config/config.ts` 中的生成映射，然后重新生成。
-
-`src/services/ant-design-pro/` 同样属于模板生成代码，除非明确进行模板清理，否则不得直接修改。
 
 ### 4.4 新增业务页面
 
@@ -394,7 +392,7 @@ Agent 处理接口变更时必须遵循“后端定义、前端生成、页面�
 1. 核实后端已启动且 `/v3/api-docs` 是预期版本。
 2. 后端 `operationId`、查询参数、必填字段、分页模型和安全声明正确后，再执行 `npm run openapi`。
 3. 检查生成差异，避免因为错误的后端地址或旧服务生成大面积无关变更。
-4. 不直接编辑 `src/services/mcmis-api/` 和 `src/services/ant-design-pro/` 生成文件。
+4. 不直接编辑 `src/services/mcmis-api/` 生成文件。
 5. 若生成结果不正确，应回到后端 OpenAPI 或生成配置修复，而不是在生成代码中打补丁。
 
 重新生成后应同时检查接口调用方、类型错误、统一响应解包和分页适配，不能只确认生成命令成功。
